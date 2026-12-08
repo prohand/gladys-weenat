@@ -8,8 +8,8 @@
     "de": "Weenat-Agrarwetterstationen: Temperatur, Regen, Wind, Frost und Blattnässe.",
     "es": "Estaciones agrometeorológicas Weenat: temperatura, lluvia, viento, heladas y humectación."
   },
-  "version": "1.0.0",
-  "docker_image": "ghcr.io/prohand/gladys-weenat:1.0.0",
+  "version": "1.1.0",
+  "docker_image": "ghcr.io/prohand/gladys-weenat:1.1.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-weenat/main/cover.png",
   "categories": ["environment"],
@@ -45,7 +45,12 @@
     {
       "key": "email",
       "type": "string",
-      "label": { "en": "E-mail", "fr": "E-mail", "de": "E-Mail", "es": "Correo electrónico" },
+      "label": {
+        "en": "E-mail",
+        "fr": "E-mail",
+        "de": "E-Mail",
+        "es": "Correo electrónico"
+      },
       "placeholder": {
         "en": "e.g. farmer@example.com",
         "fr": "ex. agriculteur@exemple.fr",
@@ -57,7 +62,12 @@
     {
       "key": "password",
       "type": "secret",
-      "label": { "en": "Password", "fr": "Mot de passe", "de": "Passwort", "es": "Contraseña" },
+      "label": {
+        "en": "Password",
+        "fr": "Mot de passe",
+        "de": "Passwort",
+        "es": "Contraseña"
+      },
       "required": true
     },
     {
@@ -153,14 +163,24 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Plot", "fr": "Parcelle", "de": "Parzelle", "es": "Parcela" }
+          "label": {
+            "en": "Plot",
+            "fr": "Parcelle",
+            "de": "Parzelle",
+            "es": "Parcela"
+          }
         }
       ],
       "variables": [
         {
           "key": "plot",
           "type": "string",
-          "label": { "en": "Plot", "fr": "Parcelle", "de": "Parzelle", "es": "Parcela" }
+          "label": {
+            "en": "Plot",
+            "fr": "Parcelle",
+            "de": "Parzelle",
+            "es": "Parcela"
+          }
         },
         {
           "key": "temperature",
@@ -243,20 +263,40 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Plot", "fr": "Parcelle", "de": "Parzelle", "es": "Parcela" }
+          "label": {
+            "en": "Plot",
+            "fr": "Parcelle",
+            "de": "Parzelle",
+            "es": "Parcela"
+          }
         },
         {
           "key": "status",
           "type": "select",
-          "label": { "en": "Alert", "fr": "Alerte", "de": "Warnung", "es": "Alerta" },
+          "label": {
+            "en": "Alert",
+            "fr": "Alerte",
+            "de": "Warnung",
+            "es": "Alerta"
+          },
           "options": [
             {
               "value": "started",
-              "label": { "en": "Started", "fr": "Début", "de": "Beginn", "es": "Inicio" }
+              "label": {
+                "en": "Started",
+                "fr": "Début",
+                "de": "Beginn",
+                "es": "Inicio"
+              }
             },
             {
               "value": "ended",
-              "label": { "en": "Ended", "fr": "Fin", "de": "Ende", "es": "Fin" }
+              "label": {
+                "en": "Ended",
+                "fr": "Fin",
+                "de": "Ende",
+                "es": "Fin"
+              }
             }
           ]
         }
@@ -265,12 +305,22 @@
         {
           "key": "plot",
           "type": "string",
-          "label": { "en": "Plot", "fr": "Parcelle", "de": "Parzelle", "es": "Parcela" }
+          "label": {
+            "en": "Plot",
+            "fr": "Parcelle",
+            "de": "Parzelle",
+            "es": "Parcela"
+          }
         },
         {
           "key": "status",
           "type": "string",
-          "label": { "en": "Alert", "fr": "Alerte", "de": "Warnung", "es": "Alerta" }
+          "label": {
+            "en": "Alert",
+            "fr": "Alerte",
+            "de": "Warnung",
+            "es": "Alerta"
+          }
         },
         {
           "key": "temperature",
@@ -313,20 +363,40 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Plot", "fr": "Parcelle", "de": "Parzelle", "es": "Parcela" }
+          "label": {
+            "en": "Plot",
+            "fr": "Parcelle",
+            "de": "Parzelle",
+            "es": "Parcela"
+          }
         },
         {
           "key": "status",
           "type": "select",
-          "label": { "en": "Rain", "fr": "Pluie", "de": "Regen", "es": "Lluvia" },
+          "label": {
+            "en": "Rain",
+            "fr": "Pluie",
+            "de": "Regen",
+            "es": "Lluvia"
+          },
           "options": [
             {
               "value": "started",
-              "label": { "en": "Started", "fr": "Début", "de": "Beginn", "es": "Inicio" }
+              "label": {
+                "en": "Started",
+                "fr": "Début",
+                "de": "Beginn",
+                "es": "Inicio"
+              }
             },
             {
               "value": "stopped",
-              "label": { "en": "Stopped", "fr": "Fin", "de": "Ende", "es": "Fin" }
+              "label": {
+                "en": "Stopped",
+                "fr": "Fin",
+                "de": "Ende",
+                "es": "Fin"
+              }
             }
           ]
         }
@@ -335,12 +405,22 @@
         {
           "key": "plot",
           "type": "string",
-          "label": { "en": "Plot", "fr": "Parcelle", "de": "Parzelle", "es": "Parcela" }
+          "label": {
+            "en": "Plot",
+            "fr": "Parcelle",
+            "de": "Parzelle",
+            "es": "Parcela"
+          }
         },
         {
           "key": "status",
           "type": "string",
-          "label": { "en": "Rain", "fr": "Pluie", "de": "Regen", "es": "Lluvia" }
+          "label": {
+            "en": "Rain",
+            "fr": "Pluie",
+            "de": "Regen",
+            "es": "Lluvia"
+          }
         },
         {
           "key": "rainfall_1h",
@@ -373,12 +453,22 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Plot", "fr": "Parcelle", "de": "Parzelle", "es": "Parcela" }
+          "label": {
+            "en": "Plot",
+            "fr": "Parcelle",
+            "de": "Parzelle",
+            "es": "Parcela"
+          }
         },
         {
           "key": "status",
           "type": "select",
-          "label": { "en": "Station", "fr": "Station", "de": "Station", "es": "Estación" },
+          "label": {
+            "en": "Station",
+            "fr": "Station",
+            "de": "Station",
+            "es": "Estación"
+          },
           "options": [
             {
               "value": "offline",
@@ -391,7 +481,12 @@
             },
             {
               "value": "online",
-              "label": { "en": "Online", "fr": "En ligne", "de": "Online", "es": "En línea" }
+              "label": {
+                "en": "Online",
+                "fr": "En ligne",
+                "de": "Online",
+                "es": "En línea"
+              }
             }
           ]
         }
@@ -400,12 +495,22 @@
         {
           "key": "plot",
           "type": "string",
-          "label": { "en": "Plot", "fr": "Parcelle", "de": "Parzelle", "es": "Parcela" }
+          "label": {
+            "en": "Plot",
+            "fr": "Parcelle",
+            "de": "Parzelle",
+            "es": "Parcela"
+          }
         },
         {
           "key": "status",
           "type": "string",
-          "label": { "en": "Station", "fr": "Station", "de": "Station", "es": "Estación" }
+          "label": {
+            "en": "Station",
+            "fr": "Station",
+            "de": "Station",
+            "es": "Estación"
+          }
         },
         {
           "key": "measured_at",
@@ -479,7 +584,12 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Plot", "fr": "Parcelle", "de": "Parzelle", "es": "Parcela" },
+          "label": {
+            "en": "Plot",
+            "fr": "Parcelle",
+            "de": "Parzelle",
+            "es": "Parcela"
+          },
           "required": true
         }
       ],
@@ -487,7 +597,12 @@
         {
           "key": "plot",
           "type": "string",
-          "label": { "en": "Plot", "fr": "Parcelle", "de": "Parzelle", "es": "Parcela" }
+          "label": {
+            "en": "Plot",
+            "fr": "Parcelle",
+            "de": "Parzelle",
+            "es": "Parcela"
+          }
         },
         {
           "key": "temperature",
@@ -583,7 +698,12 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Plot", "fr": "Parcelle", "de": "Parzelle", "es": "Parcela" },
+          "label": {
+            "en": "Plot",
+            "fr": "Parcelle",
+            "de": "Parzelle",
+            "es": "Parcela"
+          },
           "description": {
             "en": "Leave empty to show the first plot of the account.",
             "fr": "Laissez vide pour afficher la première parcelle du compte.",

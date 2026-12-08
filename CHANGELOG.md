@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-08
+
 ### Added
 
 - First version of the Weenat integration, created from the Gladys JavaScript template.
@@ -34,4 +36,5 @@ the notes of the version's GitHub Release.
 - The demonstration devices, the Open-Meteo example and the example scene trigger,
   scene action and widget of the template.
 
-[Unreleased]: https://github.com/prohand/gladys-weenat/commits/main
+[Unreleased]: https://github.com/prohand/gladys-weenat/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/prohand/gladys-weenat/releases/tag/v1.1.0
