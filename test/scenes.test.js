@@ -1,93 +1,85 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
-import { DEVICE_BLUEPRINTS } from '../src/devices/index.js';
-import { MOTION_DETECTED_TRIGGER, motionSensor } from '../src/devices/motionSensor.js';
-import { SCENE_ACTIONS } from '../src/scenes.js';
-import { normalizeConfig } from '../src/config.js';
+import { FakeWeenat, HOUR, NOW, hourlyMeasures } from './helpers/fakeWeenat.js';
+import { startIntegration } from './helpers/setup.js';
 
 const manifest = JSON.parse(
   await readFile(new URL('../gladys-assistant-integration.json', import.meta.url), 'utf8'),
 );
-const config = normalizeConfig();
+const outputsOf = (key) =>
+  manifest.scene_actions.find((action) => action.key === key).outputs.map((o) => o.key);
 
-const declarationOf = (list, key) => manifest[list].find((entry) => entry.key === key);
-const keysOf = (list) => (list ?? []).map((entry) => entry.key);
-const deviceIdOf = (gladys, key) =>
-  DEVICE_BLUEPRINTS.find((bp) => bp.key === key).deviceExternalId(gladys);
-
-// Let the async interval callback run to completion.
-const flush = () => new Promise((resolve) => setImmediate(resolve));
-
-test('the motion sensor fires one motion_detected event per detection, none on the clear', async (t) => {
-  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
-  const gladys = createFakeGladys();
-  const stopPush = motionSensor.startPush(gladys, config);
+test('refresh reads every plot and returns the declared outputs', async () => {
+  const { gladys, weenat, stop } = await startIntegration();
   try {
-    t.mock.timers.tick(60_000);
-    await flush();
-    assert.equal(gladys.fake.sceneEvents.length, 1, 'one detection, one event');
-    assert.equal(gladys.fake.sceneEvents[0].key, MOTION_DETECTED_TRIGGER);
-    assert.equal(gladys.fake.states.at(-1).state, 1, 'the state is still published');
-
-    t.mock.timers.tick(10_000);
-    await flush();
-    assert.equal(gladys.fake.states.at(-1).state, 0, 'the detection is cleared');
-    assert.equal(gladys.fake.sceneEvents.length, 1, 'the clear fires no event');
+    weenat.now = NOW + HOUR * 1000;
+    weenat.measures['202'] = hourlyMeasures(weenat.now, 25, () => ({ T: 11, U: 61, RR: 0 }));
+    const ack = await gladys.fake.sceneAction('refresh');
+    assert.equal(ack.success, true);
+    assert.deepEqual(ack.data.outputs, { plots: 2, updated: 1 });
+    assert.deepEqual(Object.keys(ack.data.outputs), outputsOf('refresh'));
+    assert.equal(gladys.fake.lastState('ext:test-integration:plot:202:temperature'), 11);
   } finally {
-    stopPush();
+    await stop();
   }
 });
 
-test('motion_detected data only carries keys the trigger declares', async (t) => {
-  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
-  const gladys = createFakeGladys();
-  const stopPush = motionSensor.startPush(gladys, config);
+test('refresh never fires a scene event itself (no loop through a scene)', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { gladys, weenat, stop } = await startIntegration();
   try {
-    t.mock.timers.tick(60_000);
-    await flush();
+    weenat.now = NOW + HOUR * 1000;
+    weenat.measures['202'] = hourlyMeasures(weenat.now, 25, () => ({ T: 11, U: 61, RR: 0 }));
+    await gladys.fake.sceneAction('refresh');
+    assert.deepEqual(gladys.fake.sceneEvents, []);
+
+    // The next scheduled refresh reports what the action revealed.
+    t.mock.timers.tick(900 * 1000);
+    for (let i = 0; i < 20 && gladys.fake.sceneEvents.length === 0; i += 1) {
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+    assert.deepEqual(
+      gladys.fake.sceneEvents.map((e) => [e.key, e.data.plot]),
+      [['new_measurement', 'Verger']],
+    );
   } finally {
-    stopPush();
-  }
-  const [{ data }] = gladys.fake.sceneEvents;
-  const trigger = declarationOf('scene_triggers', MOTION_DETECTED_TRIGGER);
-  // The core keeps the `fields` keys (filters) and the `variables` keys
-  // (exposed to the scene): any other key would be silently dropped.
-  const declared = [...keysOf(trigger.fields), ...keysOf(trigger.variables)];
-  for (const [key, value] of Object.entries(data)) {
-    assert.ok(declared.includes(key), `data.${key} is not declared, the core would drop it`);
-    assert.ok(value === null || typeof value !== 'object', `data.${key} must be a primitive`);
-  }
-  // A `"source": "devices"` filter stores a device external_id.
-  assert.equal(data.device, deviceIdOf(gladys, 'motion-sensor'));
-  const targets = trigger.fields.find((field) => field.key === 'target').options;
-  assert.ok(
-    targets.some((option) => option.value === data.target),
-    `data.target "${data.target}" must be one of the filter options`,
-  );
-});
-
-test('identify_device signals the chosen device and returns the declared outputs', async () => {
-  const gladys = createFakeGladys();
-  const outputs = await SCENE_ACTIONS.identify_device(gladys, {
-    fields: { device: deviceIdOf(gladys, 'light') },
-    config,
-  });
-  assert.deepEqual(outputs, { signalled: true });
-  const declared = keysOf(declarationOf('scene_actions', 'identify_device').outputs);
-  for (const key of Object.keys(outputs)) {
-    assert.ok(declared.includes(key), `output "${key}" is not declared, the core would drop it`);
+    await stop();
   }
 });
 
-test('identify_device reports a device that cannot signal itself through its output', async () => {
-  // Not a failure: a scene action is never a condition, the scene author
-  // gates the following actions on the output instead.
-  const gladys = createFakeGladys();
-  const outputs = await SCENE_ACTIONS.identify_device(gladys, {
-    fields: { device: deviceIdOf(gladys, 'weather-station') },
-    config,
-  });
-  assert.deepEqual(outputs, { signalled: false });
+test('get_measurements returns the latest measures of the chosen plot', async () => {
+  const { gladys, stop } = await startIntegration();
+  try {
+    const ack = await gladys.fake.sceneAction('get_measurements', {
+      device: 'ext:test-integration:plot:101',
+    });
+    assert.equal(ack.success, true);
+    assert.deepEqual(ack.data.outputs, {
+      plot: 'Vigne Nord',
+      temperature: 8,
+      humidity: 80,
+      rainfall_1h: 0.4,
+      rainfall_24h: 0.8,
+      wind_speed: 12,
+      measured_at: new Date(NOW).toISOString(),
+      online: true,
+    });
+    assert.deepEqual(Object.keys(ack.data.outputs), outputsOf('get_measurements'));
+  } finally {
+    await stop();
+  }
+});
+
+test('get_measurements fails the action for an unknown plot', async () => {
+  const { gladys, stop } = await startIntegration({ weenat: new FakeWeenat() });
+  try {
+    const ack = await gladys.fake.sceneAction('get_measurements', {
+      device: 'ext:test-integration:plot:999',
+    });
+    assert.equal(ack.success, false);
+    assert.match(ack.error, /Unknown Weenat plot/);
+  } finally {
+    await stop();
+  }
 });

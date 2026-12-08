@@ -3,177 +3,596 @@
   "type": "device",
   "name": "Weenat",
   "description": {
-    "en": "Stations agro-météo françaises",
-    "fr": "Intégration Weenat pour Gladys Assistant.",
-    "de": "Weenat-Integration für Gladys Assistant.",
-    "es": "Integración de Weenat para Gladys Assistant."
+    "en": "Weenat agro-weather stations: temperature, rain, wind, frost and leaf wetness.",
+    "fr": "Stations agro-météo Weenat : température, pluie, vent, gel et humectation des feuilles.",
+    "de": "Weenat-Agrarwetterstationen: Temperatur, Regen, Wind, Frost und Blattnässe.",
+    "es": "Estaciones agrometeorológicas Weenat: temperatura, lluvia, viento, heladas y humectación."
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/prohand/gladys-weenat:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-weenat/main/cover.png",
   "categories": ["environment"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Your Weenat account",
+        "fr": "Votre compte Weenat",
+        "de": "Ihr Weenat-Konto",
+        "es": "Su cuenta Weenat"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Enter the e-mail and password you use in the Weenat app. Each plot of the account becomes a device with the measures of its sensors.",
+        "fr": "Saisissez l'e-mail et le mot de passe de l'application Weenat. Chaque parcelle du compte devient un appareil avec les mesures de ses capteurs.",
+        "de": "Geben Sie die E-Mail-Adresse und das Passwort der Weenat-App ein. Jede Parzelle des Kontos wird zu einem Gerät mit den Messwerten ihrer Sensoren.",
+        "es": "Introduzca el correo y la contraseña de la aplicación Weenat. Cada parcela de la cuenta se convierte en un dispositivo con las medidas de sus sensores."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://app.weenat.com",
+          "label": {
+            "en": "Weenat app",
+            "fr": "Application Weenat",
+            "de": "Weenat-App",
+            "es": "Aplicación Weenat"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "email",
+      "type": "string",
+      "label": { "en": "E-mail", "fr": "E-mail", "de": "E-Mail", "es": "Correo electrónico" },
+      "placeholder": {
+        "en": "e.g. farmer@example.com",
+        "fr": "ex. agriculteur@exemple.fr",
+        "de": "z. B. landwirt@beispiel.de",
+        "es": "p. ej. agricultor@ejemplo.es"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "key": "password",
+      "type": "secret",
+      "label": { "en": "Password", "fr": "Mot de passe", "de": "Passwort", "es": "Contraseña" },
+      "required": true
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often Weenat is read, in seconds. The stations send their measures every 15 to 60 minutes.",
+        "fr": "Fréquence de lecture de Weenat, en secondes. Les stations envoient leurs mesures toutes les 15 à 60 minutes.",
+        "de": "Wie oft Weenat gelesen wird, in Sekunden. Die Stationen senden ihre Messwerte alle 15 bis 60 Minuten.",
+        "es": "Frecuencia de lectura de Weenat, en segundos. Las estaciones envían sus medidas cada 15 a 60 minutos."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
+      "default": 900,
+      "min": 300,
       "max": 3600
+    },
+    {
+      "key": "frost_threshold",
+      "type": "number",
+      "label": {
+        "en": "Frost alert threshold (°C)",
+        "fr": "Seuil d'alerte gel (°C)",
+        "de": "Frostwarnschwelle (°C)",
+        "es": "Umbral de alerta de helada (°C)"
+      },
+      "description": {
+        "en": "The frost alert starts when the temperature of a plot falls to this value, and ends half a degree above it.",
+        "fr": "L'alerte gel démarre quand la température d'une parcelle descend à cette valeur, et s'arrête un demi-degré au-dessus.",
+        "de": "Die Frostwarnung beginnt, wenn die Temperatur einer Parzelle auf diesen Wert fällt, und endet einen halben Grad darüber.",
+        "es": "La alerta de helada empieza cuando la temperatura de una parcela baja a este valor y termina medio grado por encima."
+      },
+      "required": false,
+      "default": 0,
+      "min": -10,
+      "max": 10
+    },
+    {
+      "key": "offline_after_hours",
+      "type": "number",
+      "label": {
+        "en": "Offline after (hours)",
+        "fr": "Hors ligne après (heures)",
+        "de": "Offline nach (Stunden)",
+        "es": "Sin conexión tras (horas)"
+      },
+      "description": {
+        "en": "A station without a new measure for this many hours is reported offline.",
+        "fr": "Une station sans nouvelle mesure depuis ce nombre d'heures est signalée hors ligne.",
+        "de": "Eine Station ohne neue Messung seit so vielen Stunden wird als offline gemeldet.",
+        "es": "Una estación sin nueva medida durante estas horas se indica como sin conexión."
+      },
+      "required": false,
+      "default": 6,
+      "min": 1,
+      "max": 72
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "new_measurement",
+      "label": {
+        "en": "New Weenat measure",
+        "fr": "Nouvelle mesure Weenat",
+        "de": "Neue Weenat-Messung",
+        "es": "Nueva medida Weenat"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A plot received a new measure from its station.",
+        "fr": "Une parcelle a reçu une nouvelle mesure de sa station.",
+        "de": "Eine Parzelle hat eine neue Messung ihrer Station erhalten.",
+        "es": "Una parcela recibió una nueva medida de su estación."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": { "en": "Plot", "fr": "Parcelle", "de": "Parzelle", "es": "Parcela" }
+        }
+      ],
+      "variables": [
+        {
+          "key": "plot",
+          "type": "string",
+          "label": { "en": "Plot", "fr": "Parcelle", "de": "Parzelle", "es": "Parcela" }
         },
         {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "key": "temperature",
+          "type": "number",
+          "label": {
+            "en": "Temperature (°C)",
+            "fr": "Température (°C)",
+            "de": "Temperatur (°C)",
+            "es": "Temperatura (°C)"
+          }
+        },
+        {
+          "key": "humidity",
+          "type": "number",
+          "label": {
+            "en": "Humidity (%)",
+            "fr": "Humidité (%)",
+            "de": "Feuchtigkeit (%)",
+            "es": "Humedad (%)"
+          }
+        },
+        {
+          "key": "rainfall_1h",
+          "type": "number",
+          "label": {
+            "en": "Rain, last hour (mm)",
+            "fr": "Pluie, dernière heure (mm)",
+            "de": "Regen, letzte Stunde (mm)",
+            "es": "Lluvia, última hora (mm)"
+          }
+        },
+        {
+          "key": "rainfall_24h",
+          "type": "number",
+          "label": {
+            "en": "Rain, 24 hours (mm)",
+            "fr": "Pluie, 24 heures (mm)",
+            "de": "Regen, 24 Stunden (mm)",
+            "es": "Lluvia, 24 horas (mm)"
+          }
+        },
+        {
+          "key": "wind_speed",
+          "type": "number",
+          "label": {
+            "en": "Wind (km/h)",
+            "fr": "Vent (km/h)",
+            "de": "Wind (km/h)",
+            "es": "Viento (km/h)"
+          }
+        },
+        {
+          "key": "measured_at",
+          "type": "string",
+          "label": {
+            "en": "Measure time",
+            "fr": "Heure de la mesure",
+            "de": "Messzeitpunkt",
+            "es": "Hora de la medida"
+          }
+        }
+      ]
+    },
+    {
+      "key": "frost_alert",
+      "label": {
+        "en": "Frost alert",
+        "fr": "Alerte gel",
+        "de": "Frostwarnung",
+        "es": "Alerta de helada"
+      },
+      "description": {
+        "en": "The temperature of a plot fell to the frost threshold, or rose above it again.",
+        "fr": "La température d'une parcelle est descendue au seuil de gel, ou est remontée au-dessus.",
+        "de": "Die Temperatur einer Parzelle ist auf die Frostschwelle gefallen oder wieder darüber gestiegen.",
+        "es": "La temperatura de una parcela bajó al umbral de helada o volvió a subir por encima."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Plot", "fr": "Parcelle", "de": "Parzelle", "es": "Parcela" }
+        },
+        {
+          "key": "status",
+          "type": "select",
+          "label": { "en": "Alert", "fr": "Alerte", "de": "Warnung", "es": "Alerta" },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "started",
+              "label": { "en": "Started", "fr": "Début", "de": "Beginn", "es": "Inicio" }
+            },
+            {
+              "value": "ended",
+              "label": { "en": "Ended", "fr": "Fin", "de": "Ende", "es": "Fin" }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "plot",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": { "en": "Plot", "fr": "Parcelle", "de": "Parzelle", "es": "Parcela" }
+        },
+        {
+          "key": "status",
+          "type": "string",
+          "label": { "en": "Alert", "fr": "Alerte", "de": "Warnung", "es": "Alerta" }
+        },
+        {
+          "key": "temperature",
+          "type": "number",
+          "label": {
+            "en": "Temperature (°C)",
+            "fr": "Température (°C)",
+            "de": "Temperatur (°C)",
+            "es": "Temperatura (°C)"
+          }
+        },
+        {
+          "key": "threshold",
+          "type": "number",
+          "label": {
+            "en": "Threshold (°C)",
+            "fr": "Seuil (°C)",
+            "de": "Schwelle (°C)",
+            "es": "Umbral (°C)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "rain_status_changed",
+      "label": {
+        "en": "Rain started or stopped",
+        "fr": "Début ou fin de pluie",
+        "de": "Regen beginnt oder endet",
+        "es": "Empieza o termina la lluvia"
+      },
+      "description": {
+        "en": "A plot measured rain over the last hour after a dry hour, or the rain stopped.",
+        "fr": "Une parcelle a mesuré de la pluie sur la dernière heure après une heure sèche, ou la pluie s'est arrêtée.",
+        "de": "Eine Parzelle hat nach einer trockenen Stunde Regen gemessen, oder der Regen hat aufgehört.",
+        "es": "Una parcela midió lluvia en la última hora tras una hora seca, o la lluvia paró."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Plot", "fr": "Parcelle", "de": "Parzelle", "es": "Parcela" }
+        },
+        {
+          "key": "status",
+          "type": "select",
+          "label": { "en": "Rain", "fr": "Pluie", "de": "Regen", "es": "Lluvia" },
+          "options": [
+            {
+              "value": "started",
+              "label": { "en": "Started", "fr": "Début", "de": "Beginn", "es": "Inicio" }
+            },
+            {
+              "value": "stopped",
+              "label": { "en": "Stopped", "fr": "Fin", "de": "Ende", "es": "Fin" }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "plot",
+          "type": "string",
+          "label": { "en": "Plot", "fr": "Parcelle", "de": "Parzelle", "es": "Parcela" }
+        },
+        {
+          "key": "status",
+          "type": "string",
+          "label": { "en": "Rain", "fr": "Pluie", "de": "Regen", "es": "Lluvia" }
+        },
+        {
+          "key": "rainfall_1h",
+          "type": "number",
+          "label": {
+            "en": "Rain, last hour (mm)",
+            "fr": "Pluie, dernière heure (mm)",
+            "de": "Regen, letzte Stunde (mm)",
+            "es": "Lluvia, última hora (mm)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "station_status_changed",
+      "label": {
+        "en": "Station offline or back online",
+        "fr": "Station hors ligne ou de retour",
+        "de": "Station offline oder wieder online",
+        "es": "Estación sin conexión o de vuelta"
+      },
+      "description": {
+        "en": "A plot sent no measure for the configured delay, or measures came back.",
+        "fr": "Une parcelle n'a envoyé aucune mesure pendant le délai configuré, ou les mesures sont revenues.",
+        "de": "Eine Parzelle hat während der eingestellten Zeit keine Messung gesendet, oder Messungen kommen wieder.",
+        "es": "Una parcela no envió medidas durante el plazo configurado, o las medidas volvieron."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Plot", "fr": "Parcelle", "de": "Parzelle", "es": "Parcela" }
+        },
+        {
+          "key": "status",
+          "type": "select",
+          "label": { "en": "Station", "fr": "Station", "de": "Station", "es": "Estación" },
+          "options": [
+            {
+              "value": "offline",
+              "label": {
+                "en": "Offline",
+                "fr": "Hors ligne",
+                "de": "Offline",
+                "es": "Sin conexión"
+              }
+            },
+            {
+              "value": "online",
+              "label": { "en": "Online", "fr": "En ligne", "de": "Online", "es": "En línea" }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "plot",
+          "type": "string",
+          "label": { "en": "Plot", "fr": "Parcelle", "de": "Parzelle", "es": "Parcela" }
+        },
+        {
+          "key": "status",
+          "type": "string",
+          "label": { "en": "Station", "fr": "Station", "de": "Station", "es": "Estación" }
+        },
+        {
+          "key": "measured_at",
+          "type": "string",
+          "label": {
+            "en": "Last measure time",
+            "fr": "Heure de la dernière mesure",
+            "de": "Zeitpunkt der letzten Messung",
+            "es": "Hora de la última medida"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "refresh",
+      "label": {
+        "en": "Refresh Weenat",
+        "fr": "Rafraîchir Weenat",
+        "de": "Weenat aktualisieren",
+        "es": "Actualizar Weenat"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Read the latest measures of every plot now.",
+        "fr": "Lit tout de suite les dernières mesures de chaque parcelle.",
+        "de": "Liest sofort die neuesten Messwerte jeder Parzelle.",
+        "es": "Lee ahora las últimas medidas de cada parcela."
+      },
+      "timeout_seconds": 60,
+      "outputs": [
+        {
+          "key": "plots",
+          "type": "number",
+          "label": {
+            "en": "Plots read",
+            "fr": "Parcelles lues",
+            "de": "Gelesene Parzellen",
+            "es": "Parcelas leídas"
+          }
+        },
+        {
+          "key": "updated",
+          "type": "number",
+          "label": {
+            "en": "Plots with a new measure",
+            "fr": "Parcelles avec une nouvelle mesure",
+            "de": "Parzellen mit neuer Messung",
+            "es": "Parcelas con nueva medida"
+          }
+        }
+      ]
+    },
+    {
+      "key": "get_measurements",
+      "label": {
+        "en": "Read the measures of a plot",
+        "fr": "Lire les mesures d'une parcelle",
+        "de": "Messwerte einer Parzelle lesen",
+        "es": "Leer las medidas de una parcela"
+      },
+      "description": {
+        "en": "Make the latest measures of a plot available to the next actions of the scene.",
+        "fr": "Met les dernières mesures d'une parcelle à disposition des actions suivantes de la scène.",
+        "de": "Stellt die neuesten Messwerte einer Parzelle den folgenden Aktionen der Szene bereit.",
+        "es": "Pone las últimas medidas de una parcela a disposición de las siguientes acciones de la escena."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": { "en": "Plot", "fr": "Parcelle", "de": "Parzelle", "es": "Parcela" },
           "required": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "plot",
+          "type": "string",
+          "label": { "en": "Plot", "fr": "Parcelle", "de": "Parzelle", "es": "Parcela" }
+        },
+        {
+          "key": "temperature",
+          "type": "number",
+          "label": {
+            "en": "Temperature (°C)",
+            "fr": "Température (°C)",
+            "de": "Temperatur (°C)",
+            "es": "Temperatura (°C)"
+          }
+        },
+        {
+          "key": "humidity",
+          "type": "number",
+          "label": {
+            "en": "Humidity (%)",
+            "fr": "Humidité (%)",
+            "de": "Feuchtigkeit (%)",
+            "es": "Humedad (%)"
+          }
+        },
+        {
+          "key": "rainfall_1h",
+          "type": "number",
+          "label": {
+            "en": "Rain, last hour (mm)",
+            "fr": "Pluie, dernière heure (mm)",
+            "de": "Regen, letzte Stunde (mm)",
+            "es": "Lluvia, última hora (mm)"
+          }
+        },
+        {
+          "key": "rainfall_24h",
+          "type": "number",
+          "label": {
+            "en": "Rain, 24 hours (mm)",
+            "fr": "Pluie, 24 heures (mm)",
+            "de": "Regen, 24 Stunden (mm)",
+            "es": "Lluvia, 24 horas (mm)"
+          }
+        },
+        {
+          "key": "wind_speed",
+          "type": "number",
+          "label": {
+            "en": "Wind (km/h)",
+            "fr": "Vent (km/h)",
+            "de": "Wind (km/h)",
+            "es": "Viento (km/h)"
+          }
+        },
+        {
+          "key": "measured_at",
+          "type": "string",
+          "label": {
+            "en": "Measure time",
+            "fr": "Heure de la mesure",
+            "de": "Messzeitpunkt",
+            "es": "Hora de la medida"
+          }
+        },
+        {
+          "key": "online",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Station online",
+            "fr": "Station en ligne",
+            "de": "Station online",
+            "es": "Estación en línea"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "plot_overview",
+      "label": {
+        "en": "Weenat plot",
+        "fr": "Parcelle Weenat",
+        "de": "Weenat-Parzelle",
+        "es": "Parcela Weenat"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Latest measures, temperature over 24 hours, station and frost status of a plot.",
+        "fr": "Dernières mesures, température sur 24 heures, état de la station et du gel d'une parcelle.",
+        "de": "Neueste Messwerte, Temperatur über 24 Stunden, Stations- und Froststatus einer Parzelle.",
+        "es": "Últimas medidas, temperatura en 24 horas, estado de la estación y de heladas de una parcela."
+      },
+      "icon": "cloud-drizzle",
+      "settings": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Plot", "fr": "Parcelle", "de": "Parzelle", "es": "Parcela" },
+          "description": {
+            "en": "Leave empty to show the first plot of the account.",
+            "fr": "Laissez vide pour afficher la première parcelle du compte.",
+            "de": "Leer lassen, um die erste Parzelle des Kontos anzuzeigen.",
+            "es": "Déjelo vacío para mostrar la primera parcela de la cuenta."
+          }
+        }
+      ],
+      "action_timeout_seconds": 60
     }
   ]
 }

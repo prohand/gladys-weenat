@@ -1,12 +1,12 @@
 # Weenat
 
-Stations agro-météo françaises
+The [Weenat](https://weenat.com) agro-weather stations in Gladys: temperature, humidity, rain, wind, dew point, solar radiation, leaf wetness and soil temperature of every plot of a Weenat account, with frost, rain and offline-station scene triggers, scene actions and a dashboard widget.
 
-_Intégration Weenat pour Gladys Assistant._
+_Les stations agro-météo Weenat dans Gladys._
 
 An external integration for [Gladys Assistant](https://gladysassistant.com), built with the official SDK [`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js) (`^0.16.1`), from the [official JavaScript template](https://github.com/GladysAssistant/integration-template-js).
 
-> Status: in development. Follow the progress in the [issues](https://github.com/prohand/gladys-weenat/issues).
+It reads the Weenat cloud API (`https://api-prod.weenat.com/api`) with the account e-mail and password: the stations have no local API.
 
 ## Install
 
