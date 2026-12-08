@@ -2,30 +2,44 @@
 // Integration configuration.
 //
 // The configuration is filled in by the user in Gladys, from the `config_schema`
-// declared in `gladys-assistant-integration.json`. The SDK fetches it for you
-// (`gladys.getConfig()`) and notifies you of every change through
-// `gladys.onConfigUpdated()`.
+// declared in `gladys-assistant-integration.json`. The SDK fetches it
+// (`gladys.getConfig()`) and notifies every change (`gladys.onConfigUpdated()`).
 //
 // This module only provides defaults and normalizes the received object, so the
-// rest of the code never has to deal with `undefined`.
+// rest of the code never has to deal with `undefined` or with numbers typed as
+// strings in a form.
 // -----------------------------------------------------------------------------
 
 // Defaults: they MUST stay consistent with the `default` values declared in the
-// `config_schema` of the manifest.
+// `config_schema` of the manifest (test/manifest.test.js checks it).
 export const DEFAULT_CONFIG = {
-  latitude: 48.8566, // Paris
-  longitude: 2.3522,
-  unit: 'celsius', // 'celsius' | 'fahrenheit'
-  // Seconds between two reads of the polled sensors. Gladys polls at most once
-  // a minute: slower intervals are applied by skipping polls (see
-  // createPoller in src/devices/index.js).
-  poll_frequency: 300,
-  // Reserved key (NOT in config_schema): because the manifest declares both
-  // 'local' and 'cloud' in its `transports` field, Gladys shows a standard
-  // "Prefer the local connection" toggle and sends the user's choice here.
-  // Read-only for the integration; defaults to true.
-  GLADYS_PREFER_LOCAL: true,
+  email: '',
+  password: '',
+  // Seconds between two reads of the Weenat cloud. The stations send their
+  // measures every 15 minutes to one hour: polling faster only costs requests.
+  poll_frequency: 900,
+  // Temperature (°C) at or below which the frost alert starts.
+  frost_threshold: 0,
+  // Hours without a new measure before a station is reported offline.
+  offline_after_hours: 6,
 };
+
+// Bounds of the numeric fields, mirroring the manifest `min`/`max`: a value
+// outside them (typed through the API, or an older config) is clamped.
+const BOUNDS = {
+  poll_frequency: [300, 3600],
+  frost_threshold: [-10, 10],
+  offline_after_hours: [1, 72],
+};
+
+function toNumber(key, raw) {
+  const value = Number(raw ?? DEFAULT_CONFIG[key]);
+  if (!Number.isFinite(value)) {
+    return DEFAULT_CONFIG[key];
+  }
+  const [min, max] = BOUNDS[key];
+  return Math.min(max, Math.max(min, value));
+}
 
 /**
  * Merge the user config with the defaults.
@@ -35,11 +49,15 @@ export function normalizeConfig(raw = {}) {
   return {
     ...DEFAULT_CONFIG,
     ...raw,
-    // Force the types: config may arrive as strings from a form.
-    latitude: Number(raw.latitude ?? DEFAULT_CONFIG.latitude),
-    longitude: Number(raw.longitude ?? DEFAULT_CONFIG.longitude),
-    poll_frequency: Number(raw.poll_frequency ?? DEFAULT_CONFIG.poll_frequency),
-    // The preference is a boolean; anything but an explicit false means true.
-    GLADYS_PREFER_LOCAL: raw.GLADYS_PREFER_LOCAL !== false,
+    email: typeof raw.email === 'string' ? raw.email.trim() : DEFAULT_CONFIG.email,
+    password: typeof raw.password === 'string' ? raw.password : DEFAULT_CONFIG.password,
+    poll_frequency: toNumber('poll_frequency', raw.poll_frequency),
+    frost_threshold: toNumber('frost_threshold', raw.frost_threshold),
+    offline_after_hours: toNumber('offline_after_hours', raw.offline_after_hours),
   };
+}
+
+/** True when the Weenat account credentials are filled in. */
+export function hasCredentials(config) {
+  return config.email.length > 0 && config.password.length > 0;
 }

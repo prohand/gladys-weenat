@@ -1,77 +1,150 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateWidgetContent } from '@gladysassistant/integration-sdk';
-import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
-import { buildDiscoveredDevices } from '../src/devices/index.js';
-import { simulateLanSession } from '../src/devices/plug.js';
-import { DEMO_STATUS_WIDGET, WIDGETS, refreshWidgets } from '../src/widgets.js';
-import { normalizeConfig } from '../src/config.js';
+import { MESSAGES } from '../src/messages.js';
+import { PLOT_OVERVIEW_WIDGET } from '../src/widgets.js';
+import { CONFIG, HOUR, NOW } from './helpers/fakeWeenat.js';
+import { startIntegration } from './helpers/setup.js';
 
-const gladys = createFakeGladys();
-const config = normalizeConfig();
-const demoStatus = WIDGETS[DEMO_STATUS_WIDGET];
+const VIGNE = 'ext:test-integration:plot:101';
 
-// What the SDK passes to onWidgetGet, plus the config index.js adds.
-const getContent = (cfg = config) =>
-  demoStatus.get(gladys, { settings: {}, language: 'en', units: 'metric', config: cfg });
+async function content(gladys, settings = {}) {
+  const ack = await gladys.fake.widgetGet(PLOT_OVERVIEW_WIDGET, { settings, language: 'fr' });
+  assert.equal(ack.success, true, ack.error);
+  return ack.data.content;
+}
 
-test('the demo_status content is rendered exactly as sent', async () => {
-  // [] = nothing the core would drop, truncate or trim to the content budget.
-  assert.deepEqual(validateWidgetContent(await getContent()), []);
+test('the plot overview is rendered exactly as sent', async () => {
+  const { gladys, stop } = await startIntegration();
+  try {
+    const widget = await content(gladys, { device: VIGNE });
+    // [] = nothing the core would drop, truncate or trim to the content budget.
+    assert.deepEqual(validateWidgetContent(widget), []);
+    const types = widget.components.map((c) => c.type);
+    assert.deepEqual(types, [
+      'text',
+      'value',
+      'value',
+      'value',
+      'value',
+      'chart',
+      'status',
+      'button',
+    ]);
+    assert.equal(widget.components[0].text, 'Vigne Nord');
+    const chart = widget.components.find((c) => c.type === 'chart');
+    assert.equal(chart.series[0].points.length, 24);
+  } finally {
+    await stop();
+  }
 });
 
-test('the degraded plug connection content is valid too', async () => {
-  simulateLanSession(false);
+test('the tiles show the cached values until the device is created in Gladys', async () => {
+  const { gladys, stop } = await startIntegration();
   try {
-    const content = await getContent();
-    assert.deepEqual(validateWidgetContent(content), []);
-    const status = content.components.find((component) => component.type === 'status');
-    assert.ok(
-      status.items.some((item) => item.color === 'warning'),
-      'degraded shows a warning',
+    const tiles = (await content(gladys, { device: VIGNE })).components.filter(
+      (c) => c.type === 'value',
+    );
+    assert.deepEqual(
+      tiles.map((t) => [t.value, t.unit]),
+      [
+        [8, '°C'],
+        [80, '%'],
+        [0.8, 'mm'],
+        [12, 'km/h'],
+      ],
     );
   } finally {
-    simulateLanSession(true);
+    await stop();
   }
 });
 
-test('the live tiles reference features the integration publishes', async () => {
-  const featureIds = new Set(
-    buildDiscoveredDevices(gladys, config).flatMap((device) =>
-      device.features.map((feature) => feature.external_id),
-    ),
-  );
-  const liveTiles = (await getContent()).components.filter((c) => c.device_feature);
-  assert.ok(liveTiles.length > 0, 'the template demonstrates a device-bound tile');
-  for (const tile of liveTiles) {
-    assert.ok(featureIds.has(tile.device_feature), `unknown feature ${tile.device_feature}`);
+test('once created, the tiles are live and bound to the device features', async () => {
+  const { gladys, stop } = await startIntegration({
+    devices: [{ external_id: VIGNE, features: [{ external_id: `${VIGNE}:temperature` }] }],
+  });
+  try {
+    const tiles = (await content(gladys, { device: VIGNE })).components.filter(
+      (c) => c.type === 'value',
+    );
+    assert.equal(tiles[0].device_feature, `${VIGNE}:temperature`);
+    const published = new Set(
+      gladys.fake.discoveredDevices.flatMap((d) => d.features.map((f) => f.external_id)),
+    );
+    for (const tile of tiles) {
+      assert.ok(published.has(tile.device_feature), `${tile.device_feature} is published`);
+    }
+  } finally {
+    await stop();
   }
 });
 
-test('every button action of the content is handled and answers a short toast', async () => {
-  const buttons = (await getContent()).components.filter((c) => c.type === 'button' && c.action);
-  assert.ok(buttons.length > 0, 'the template demonstrates a widget action');
-  for (const { action } of buttons) {
-    const message = await demoStatus.action(gladys, {
-      actionKey: action.key,
-      params: action.params ?? {},
-      settings: {},
-      config,
-    });
-    assert.ok(message.en, 'the toast carries at least the mandatory `en` text');
-    assert.ok(message.en.length <= 200, 'toasts are capped at 200 characters');
+test('without a chosen plot, the widget shows the first one', async () => {
+  const { gladys, stop } = await startIntegration();
+  try {
+    assert.equal((await content(gladys)).components[0].text, 'Vigne Nord');
+  } finally {
+    await stop();
   }
 });
 
-test('an unknown widget action fails, so the user sees the error', async () => {
-  await assert.rejects(
-    demoStatus.action(gladys, { actionKey: 'unknown', params: {}, settings: {}, config }),
-    /Unknown widget action/,
-  );
+test('the status rows follow the station and the frost', async () => {
+  const { gladys, weenat, stop } = await startIntegration();
+  try {
+    // 8 °C under a 9 °C threshold: the alert starts with the new config.
+    await gladys.fake.configUpdated({ ...CONFIG, frost_threshold: 9 });
+    assert.ok(gladys.fake.sceneEvents.some((e) => e.key === 'frost_alert'));
+    // Then no measure for 7 hours (6 allowed).
+    weenat.now = NOW + 7 * HOUR * 1000;
+    const status = (await content(gladys, { device: VIGNE })).components.find(
+      (c) => c.type === 'status',
+    );
+    assert.deepEqual(
+      status.items.map((item) => [item.label.en, item.value.en, item.color]),
+      [
+        ['Last measure', '7 h ago', 'neutral'],
+        ['Station', 'Offline', 'danger'],
+        ['Frost', 'Frost alert', 'danger'],
+      ],
+    );
+  } finally {
+    await stop();
+  }
 });
 
-test('refreshWidgets nudges every widget', () => {
-  const fresh = createFakeGladys();
-  refreshWidgets(fresh);
-  assert.deepEqual(fresh.fake.widgetRefreshes, Object.keys(WIDGETS));
+test('without credentials, the widget says what to do', async () => {
+  const { gladys, stop } = await startIntegration({ config: {} });
+  try {
+    const widget = await content(gladys);
+    assert.deepEqual(validateWidgetContent(widget), []);
+    assert.deepEqual(widget.components[0].text, MESSAGES.missingCredentials);
+  } finally {
+    await stop();
+  }
+});
+
+test('the Refresh button reads Weenat again and answers with a toast', async () => {
+  const { gladys, weenat, stop } = await startIntegration();
+  try {
+    const before = weenat.calls.length;
+    const ack = await gladys.fake.widgetAction(
+      PLOT_OVERVIEW_WIDGET,
+      'refresh',
+      {},
+      { settings: {} },
+    );
+    assert.equal(ack.success, true);
+    assert.equal(ack.data.message.en, '2 plot(s) refreshed.');
+    assert.ok(weenat.calls.length > before);
+
+    const unknown = await gladys.fake.widgetAction(
+      PLOT_OVERVIEW_WIDGET,
+      'explode',
+      {},
+      { settings: {} },
+    );
+    assert.equal(unknown.success, false);
+  } finally {
+    await stop();
+  }
 });

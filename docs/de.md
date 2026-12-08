@@ -1,20 +1,69 @@
 # Weenat
 
-Weenat-Integration für Gladys Assistant.
+Die Agrarwetterstationen von [Weenat](https://weenat.com) in Gladys: Temperatur, Luftfeuchtigkeit, Regen, Wind, Taupunkt, Sonneneinstrahlung, Blattnässe und Bodentemperatur Ihrer Parzellen, mit Warnungen bei Frost, Regen und Stationsausfall.
+
+Die Integration liest die Weenat-Cloud (den Online-Dienst der Weenat-App). Die Stationen haben keinen lokalen Zugang: Sie senden ihre Messwerte über das Mobilfunknetz an Weenat.
 
 ## Installation
 
-1. Öffnen Sie in Gladys **Integrationen** und dann den Store für externe Integrationen.
+1. Öffnen Sie in Gladys **Integrationen** und dann den Store der externen Integrationen.
 2. Suchen Sie **Weenat** und klicken Sie auf **Installieren**.
 3. Warten Sie, bis der Container gestartet ist: Die Integration erscheint in der Liste.
 
 ## Konfiguration
 
-Öffnen Sie den Reiter **Konfiguration** der Integration und füllen Sie die angeforderten Felder aus. Jedes Feld wird direkt auf dem Bildschirm erklärt. Speichern Sie: Die Integration verbindet sich und zeigt ihren Status an.
+Im Tab **Konfiguration** der Integration:
 
-## Verwendung
+- **E-Mail** und **Passwort**: die Ihres Weenat-Kontos (App oder [app.weenat.com](https://app.weenat.com)). Das Passwort bleibt in Gladys und wird nie in die Logs geschrieben.
+- **Aktualisierungsintervall**: wie oft Weenat gelesen wird, standardmäßig 900 Sekunden (15 Minuten). Die Stationen senden ihre Messwerte alle 15 bis 60 Minuten: Häufigeres Lesen bringt nichts.
+- **Frostwarnschwelle**: Die Frostwarnung beginnt, wenn die Temperatur einer Parzelle auf diesen Wert fällt (standardmäßig 0 °C), und endet einen halben Grad darüber.
+- **Offline nach**: Eine Station ohne neue Messung seit so vielen Stunden (standardmäßig 6) wird als offline gemeldet.
 
-Die von der Integration gefundenen Geräte erscheinen in Gladys. Sie können sie zu Ihren Dashboards hinzufügen und in Ihren Szenen verwenden.
+Speichern Sie: Die Integration verbindet sich und zeigt ihren Status. Die Schaltfläche **Verbindung testen** zeigt die Anzahl der gefundenen Parzellen oder den Grund eines Fehlers (Zugangsdaten abgelehnt, Weenat nicht erreichbar).
+
+## Geräte
+
+Jede **Parzelle** Ihres Weenat-Kontos wird im Tab **Erkennung** zu einem Gerät „Weenat _Name der Parzelle_“. Fügen Sie die gewünschten hinzu. Eine Parzelle ohne Sensor wird nicht angeboten.
+
+Ein Gerät hat nur die Messwerte, die seine Sensoren tatsächlich senden:
+
+| Messwert                     | Weenat-Code | Einheit |
+| ---------------------------- | ----------- | ------- |
+| Temperatur                   | `T`         | °C      |
+| Luftfeuchtigkeit             | `U`         | %       |
+| Regen der letzten Stunde     | `RR`        | mm      |
+| Regen der letzten 24 Stunden | `RR`        | mm      |
+| Windgeschwindigkeit          | `FF`        | km/h    |
+| Windböe                      | `FXY`       | km/h    |
+| Taupunkt                     | `T_DEW`     | °C      |
+| Feuchttemperatur             | `T_WET`     | °C      |
+| Bodentemperatur              | `T_SOIL`    | °C      |
+| Sonneneinstrahlung           | `SSI`       | W/m²    |
+| Blattnässedauer              | `LW_D`      | Minuten |
+
+Die Namen der Messwerte sind englisch: Benennen Sie sie in Gladys um, wenn Sie möchten, die Integration überschreibt sie nicht. Wenn Sie einer Parzelle einen Sensor hinzufügen, starten Sie in **Erkennung** eine neue Suche und klicken Sie auf **Aktualisieren**.
+
+## Szenen und Dashboards
+
+### Auslöser
+
+Jeder kann auf eine Parzelle beschränkt werden:
+
+- **Neue Weenat-Messung**: Eine Parzelle hat eine neue Messung erhalten. Variablen: Parzelle, Temperatur, Luftfeuchtigkeit, Regen der letzten Stunde und der 24 Stunden, Wind, Messzeitpunkt.
+- **Frostwarnung**: Die Temperatur ist auf die Frostschwelle gefallen (**Beginn**) oder wieder einen halben Grad darüber gestiegen (**Ende**). Variablen: Parzelle, Warnung, Temperatur, Schwelle.
+- **Regen beginnt oder endet**: In der letzten Stunde fiel nach einer trockenen Stunde Regen (**Beginn**), oder der Regen hat aufgehört (**Ende**). Variablen: Parzelle, Status, Regen der letzten Stunde.
+- **Station offline oder wieder online**: keine Messung während der eingestellten Zeit (**Offline**), oder die Messungen kommen wieder (**Online**). Variablen: Parzelle, Status, Zeitpunkt der letzten Messung.
+
+Jedes Ereignis wird einmal pro Änderung ausgelöst: Anhaltender Frost wiederholt seine Warnung nicht, und ein Neustart der Integration während eines Frosts löst sie nicht erneut aus.
+
+### Aktionen
+
+- **Weenat aktualisieren**: liest sofort die neuesten Messwerte aller Parzellen. Ergebnisse: gelesene Parzellen, Parzellen mit neuer Messung. Die dabei erkannten Auslöser werden bei der nächsten Aktualisierung ausgelöst, damit eine Szene nie in eine Schleife gerät.
+- **Messwerte einer Parzelle lesen**: stellt Temperatur, Luftfeuchtigkeit, Regen (1 h und 24 h), Wind, Messzeitpunkt und Stationsstatus den folgenden Aktionen bereit (für eine Nachricht, eine Bedingung…).
+
+### Widget
+
+Das Widget **Weenat-Parzelle** zeigt für die gewählte Parzelle (oder die erste des Kontos): Temperatur, Luftfeuchtigkeit, Regen über 24 Stunden und Wind, die Temperaturkurve der letzten 24 Stunden, das Alter der letzten Messung, den Stations- und Froststatus sowie eine Schaltfläche **Aktualisieren**.
 
 ## Hilfe
 
