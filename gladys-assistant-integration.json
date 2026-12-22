@@ -8,8 +8,8 @@
     "de": "Weenat-Agrarwetterstationen: Temperatur, Regen, Wind, Frost und Blattnässe.",
     "es": "Estaciones agrometeorológicas Weenat: temperatura, lluvia, viento, heladas y humectación."
   },
-  "version": "1.1.0",
-  "docker_image": "ghcr.io/prohand/gladys-weenat:1.1.0",
+  "version": "1.1.1",
+  "docker_image": "ghcr.io/prohand/gladys-weenat:1.1.1",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-weenat/main/cover.png",
   "categories": ["environment"],
